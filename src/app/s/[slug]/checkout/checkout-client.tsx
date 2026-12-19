@@ -8,7 +8,7 @@ import { formatStorePrice } from "@/lib/storefront";
 type CartItem={productId:string;name:string;price:number;quantity:number;selectedOption?:string};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
 type EftDetails={bankName:string;accountHolder:string;accountNumber:string;branchCode:string;accountType:string;popEmail:string};
-export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSchool=false,eft}:{storeSlug:string;currency:string;shipping:ShippingSettings;isDrivingSchool?:boolean;eft?:EftDetails}){
+export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSchool=false,eft,eftConfigured=false}:{storeSlug:string;currency:string;shipping:ShippingSettings;isDrivingSchool?:boolean;eft?:EftDetails;eftConfigured?:boolean}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
  const [firstName,setFirstName]=useState("");
@@ -100,17 +100,17 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
   </div></section>}
   {isDrivingSchool ? (
     <div className="checkout-payment-note">
-      <strong>Pay by EFT after submitting your order.</strong>
-      <p>Use your Name and Surname as the bank reference. The academy will review payment and contact you to confirm next steps.</p>
-      <div className="product-form-grid">
+      <strong>{eftConfigured ? "Pay by EFT after submitting your order." : "Submit your order for academy follow-up."}</strong>
+      <p>{eftConfigured ? "Use your Name and Surname as the bank reference. The academy will review payment and contact you to confirm next steps." : "The academy’s verified bank details and payment instructions are not configured on this website yet. Submit your order and wait for the academy to contact you before making any payment."}</p>
+      {eftConfigured && <div className="product-form-grid">
         <p><strong>Bank:</strong> {eft?.bankName}</p>
         <p><strong>Account holder:</strong> {eft?.accountHolder}</p>
         <p><strong>Account number:</strong> {eft?.accountNumber}</p>
         <p><strong>Branch code:</strong> {eft?.branchCode}</p>
         <p><strong>Account type:</strong> {eft?.accountType}</p>
-      </div>
-      <p><strong>POP email:</strong> {eft?.popEmail}</p>
-      <p>Banking details and POP email remain placeholders until official academy details are configured. Do not pay to unverified details. No delivery or shipping address is required; the order remains unpaid until the academy confirms receipt.</p>
+        <p><strong>POP email:</strong> {eft?.popEmail}</p>
+      </div>}
+      <p>No delivery or shipping address is required; the order remains unpaid until the academy confirms receipt.</p>
     </div>
   ) : (
     <div className="checkout-payment-note">
