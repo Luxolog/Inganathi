@@ -1,0 +1,17 @@
+import { getStorefront, money } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { store, products, collections, imageByProduct } = await getStorefront();
+  const appearance = (store.storefront_appearance || {}) as Record<string, string>;
+  const headline = appearance.headline || "Your journey to confident driving starts here";
+  return <main className="store" style={{ "--accent": appearance.accent || "#0d5d45", "--paper": appearance.background || "#f6f8f5", "--ink": appearance.text || "#14251d" } as React.CSSProperties}>
+    <header className="header"><a className="brand" href="/">{store.logo_url ? <img src={store.logo_url} alt={store.name}/> : null}<strong>{store.name}</strong></a><nav><a href="#courses">Courses & products</a><a href="#categories">Categories</a><a className="contact" href={store.contact_email ? `mailto:${store.contact_email}` : "#contact"}>Contact us</a></nav></header>
+    <section className="hero"><div className="hero-copy"><span className="eyebrow">INGANATHI DRIVING ACADEMY</span><h1>{headline}</h1><p>{store.description || "Professional driving lessons and learner licence support to help you get on the road with confidence."}</p><a className="cta" href="#courses">Explore courses <span>↗</span></a><small>Professional instruction · Learner support · Road-ready confidence</small></div><div className="hero-art"><div className="art-circle"></div><div className="art-card"><span>DRIVE YOUR FUTURE</span><strong>LEARN.<br/>PRACTICE.<br/>PASS.</strong><i>Inganathi Driving Academy</i></div></div></section>
+    {collections.length ? <section id="categories" className="categories"><div className="section-head"><span className="eyebrow">FIND YOUR PATH</span><h2>Explore our categories</h2></div><div className="category-grid">{collections.slice(0,4).map((c:any)=><a className="category" key={c.id} href="#courses"><span>↗</span><h3>{c.name}</h3><p>{c.description || "Explore driving academy services and learning options."}</p></a>)}</div></section> : null}
+    <section id="courses" className="courses"><div className="section-head"><span className="eyebrow">COURSES & RESOURCES</span><h2>Start your driving journey</h2><p>Browse the services and products available from Inganathi Driving Academy.</p></div><div className="product-grid">{products.map((p:any)=><article className="product" key={p.id}><div className="product-image">{imageByProduct.get(p.id) ? <img src={imageByProduct.get(p.id)} alt={p.name}/> : <div className="image-fallback">INGANATHI</div>}</div><div className="product-details"><small>{p.category || "DRIVING ACADEMY"}</small><h3>{p.name}</h3><p>{p.description || ""}</p><strong>{money(Number(p.price), store.currency)}</strong>{p.compare_at_price && p.compare_at_price > p.price ? <del>{money(Number(p.compare_at_price), store.currency)}</del> : null}<a className="product-link" href={p.external_url || "#contact"}>Enquire / order <span>→</span></a></div></article>)}</div></section>
+    <section id="contact" className="contact-band"><div><span className="eyebrow">READY TO GET STARTED?</span><h2>Let’s get you on the road.</h2><p>Contact Inganathi Driving Academy to ask about courses, products and enrolment.</p></div><a className="cta" href={store.contact_email ? `mailto:${store.contact_email}` : "#"}>Contact the academy ↗</a></section>
+    <footer><strong>{store.name}</strong><span>Inganathi Driving Academy · All rights reserved</span></footer>
+  </main>;
+}
