@@ -1,19 +1,11 @@
-# Inganathi Driving Academy — Standalone Storefront
+# Inganathi Driving Academy standalone site
 
-This repository is being separated from the Ekhaya Digital multi-tenant platform so the Inganathi website can run as its own deployment.
+This repository contains a standalone copy of the public Inganathi Driving Academy storefront source from Ekhaya Digital branch `foundation/ekhaya-digital-multitenant-platform`, with the same storefront page, booking enquiry form, catalog/product/collection/contact/cart/checkout routes, theme components, and original Inganathi image assets. The home page redirects to the same public path `/s/inganathi-driving-academy`.
 
-## Image/product mapping
+## Product image mapping
+The storefront page preserves the original static image mapping in `public/images/inganathi/` (classroom photos, tablet/test images, and Code 8/10/14 vehicle artwork). The catalogue product images continue to resolve from the existing Supabase `storefront_product_images` rows by `product_id` and `storage_path` using the `store-assets` public bucket. Do not rename assets or alter product-image rows unless explicitly approved.
 
-The app reads the existing Inganathi store record by slug from Supabase, then loads that store's product rows and image relationship rows. Each product image URL is resolved from the same `store-assets` bucket using the exact `storage_path` stored in `storefront_product_images`. This preserves the current product-to-image mapping instead of manually assigning or guessing pictures.
+## Configure / deploy
+Set the existing Digital Supabase URL and publishable key, and configure the academy enquiry SMTP/recipient variables and confirmed EFT information in the Vercel project environment. Do not use service-role keys in NEXT_PUBLIC variables. Deploy this repo as a new, separate Vercel project for preview first; keep the existing Digital project and domains unchanged while testing.
 
-## Configure
-
-1. Copy `.env.example` to `.env.local`.
-2. Set the existing Ekhaya Digital Supabase project URL and public anon key. Do not put a service-role key in client-visible environment variables.
-3. Keep `NEXT_PUBLIC_STORE_SLUG=inganathi-driving-academy`.
-4. Run `npm install`, `npm run build`, and `npm start`.
-5. Deploy this repository as its own Vercel project. Do not change the existing Ekhaya Digital deployment or domain while validating.
-
-## Important
-
-The standalone front end reads the existing store/product/image data; it does not copy, edit, or delete any database records. The initial scaffold is not yet production-verified. Confirm the store's public-read policies, product count, image loading, and current checkout/invoice flow before production domain cutover.
+The source is copied; build, live DB access, form mail delivery, checkout/EFT settings and visual regression still require validation before production use.
